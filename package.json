@@ -1,0 +1,33 @@
+{
+  "name": "bpmn-agent-worker",
+  "version": "0.1.0",
+  "description": "Zeebe job workers for a customer intake process: an LLM extraction step with human review and a connector to a flaky legacy CRM.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "worker": "tsx src/worker.ts",
+    "legacy": "tsx src/legacy-mock.ts",
+    "viewer": "tsx src/viewer.ts",
+    "start-instance": "tsx scripts/start-instance.ts",
+    "review": "tsx scripts/review.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.56.0",
+    "@camunda8/sdk": "8.7.21",
+    "bpmn-js": "18.6.2",
+    "bpmn-moddle": "9.0.2",
+    "fastify": "5.4.0",
+    "zod": "4.0.5"
+  },
+  "devDependencies": {
+    "@types/node": "22.16.4",
+    "tsx": "4.20.3",
+    "typescript": "5.8.3"
+  }
+}
