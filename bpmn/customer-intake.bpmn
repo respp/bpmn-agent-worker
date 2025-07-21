@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_intake" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="customer-intake" name="Customer intake" isExecutable="true">
+    <bpmn:startEvent id="start" name="Request received">
+      <bpmn:outgoing>flow_start_extract</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="extract" name="Extract customer data (LLM)">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="extract-request" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>flow_start_extract</bpmn:incoming>
+      <bpmn:outgoing>flow_extract_gw</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="needs_review_gw" name="Needs review?" default="flow_gw_crm">
+      <bpmn:incoming>flow_extract_gw</bpmn:incoming>
+      <bpmn:outgoing>flow_gw_review</bpmn:outgoing>
+      <bpmn:outgoing>flow_gw_crm</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="review" name="Review extracted data">
+      <bpmn:incoming>flow_gw_review</bpmn:incoming>
+      <bpmn:outgoing>flow_review_crm</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="crm_create" name="Create customer in legacy CRM">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="crm-create-customer" retries="5" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>flow_gw_crm</bpmn:incoming>
+      <bpmn:incoming>flow_review_crm</bpmn:incoming>
+      <bpmn:outgoing>flow_crm_end</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end" name="Customer created">
+      <bpmn:incoming>flow_crm_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_start_extract" sourceRef="start" targetRef="extract" />
+    <bpmn:sequenceFlow id="flow_extract_gw" sourceRef="extract" targetRef="needs_review_gw" />
+    <bpmn:sequenceFlow id="flow_gw_review" name="yes" sourceRef="needs_review_gw" targetRef="review">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=needsReview = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flow_gw_crm" name="no" sourceRef="needs_review_gw" targetRef="crm_create" />
+    <bpmn:sequenceFlow id="flow_review_crm" sourceRef="review" targetRef="crm_create" />
+    <bpmn:sequenceFlow id="flow_crm_end" sourceRef="crm_create" targetRef="end" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="diagram">
+    <bpmndi:BPMNPlane id="plane" bpmnElement="customer-intake">
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <dc:Bounds x="152" y="182" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="extract_di" bpmnElement="extract">
+        <dc:Bounds x="240" y="160" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="needs_review_gw_di" bpmnElement="needs_review_gw" isMarkerVisible="true">
+        <dc:Bounds x="415" y="175" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="review_di" bpmnElement="review">
+        <dc:Bounds x="520" y="60" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="crm_create_di" bpmnElement="crm_create">
+        <dc:Bounds x="700" y="160" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end">
+        <dc:Bounds x="882" y="182" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flow_start_extract_di" bpmnElement="flow_start_extract">
+        <di:waypoint x="188" y="200" />
+        <di:waypoint x="240" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_extract_gw_di" bpmnElement="flow_extract_gw">
+        <di:waypoint x="360" y="200" />
+        <di:waypoint x="415" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_gw_review_di" bpmnElement="flow_gw_review">
+        <di:waypoint x="440" y="175" />
+        <di:waypoint x="440" y="100" />
+        <di:waypoint x="520" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_gw_crm_di" bpmnElement="flow_gw_crm">
+        <di:waypoint x="465" y="200" />
+        <di:waypoint x="700" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_review_crm_di" bpmnElement="flow_review_crm">
+        <di:waypoint x="640" y="100" />
+        <di:waypoint x="760" y="100" />
+        <di:waypoint x="760" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_crm_end_di" bpmnElement="flow_crm_end">
+        <di:waypoint x="820" y="200" />
+        <di:waypoint x="882" y="200" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
