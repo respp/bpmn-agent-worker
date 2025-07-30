@@ -1,0 +1,17 @@
+# Single broker + gateway, no Operate/Tasklist and no Elasticsearch.
+# Enough to deploy the process and run the workers locally.
+services:
+  zeebe:
+    image: camunda/zeebe:8.7.7
+    ports:
+      - "26500:26500" # gRPC gateway
+      - "9600:9600" # health
+    environment:
+      # small journal segments so it starts on a laptop with little free disk
+      - ZEEBE_BROKER_DATA_LOGSEGMENTSIZE=16MB
+      - ZEEBE_BROKER_DATA_DISK_FREESPACE_PROCESSING=100MB
+      - ZEEBE_BROKER_DATA_DISK_FREESPACE_REPLICATION=50MB
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 2 bash -c '</dev/tcp/127.0.0.1/9600'"]
+      interval: 5s
+      retries: 30

@@ -1,0 +1,5 @@
+Hi, we'd like to open an account.
+Company: Acme Logistics S.A.
+Contact: Jane Doe <jane@acme.test>
+Country: Argentina, CUIT 30-71234567-8
+Thanks!
